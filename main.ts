@@ -1,19 +1,20 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Pale Reach: Survey the Shattered Belt — a best-space-exploration-game entry (Node 22, standard
+// library only). The game is this directory's game/ folder: plain static files a desktop browser
+// loads offline (game/index.html and its ES modules, no library and no network request), and this
+// program hands it in. It copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json, the summary the judge reads, with the vendored make.fun library. The game:
+// a 2D top-down star map (ISV Astraea, thrust/inertia/drag, fuel and hull, a 360 s sol timer and a
+// 120-unit survey quota) across 8 planets, 2 depots, 3 anomalies and drifting asteroid clusters.
+// Scan (Space) charts sites, survey (E, a 1.2 s channel) collects yield, click a site to plot a
+// course. Put your 3 or 4 PNG or JPEG screenshots in screenshots/ (the first by name is the cover)
+// and run it.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, lstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -50,6 +51,15 @@ try {
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
 }
+
+// Pale Reach build summary (stdout only; dossier.json itself is untouched): how big the handed-in
+// dossier is, how many game entries and screenshots go with it. A local run is where you read this.
+const dossierBytes = statSync(join(out, 'dossier.json')).size;
+const gameEntries = readdirSync(join(out, 'game'), { recursive: true }).length;
+const shotFiles = existsSync(join(out, 'screenshots'))
+  ? readdirSync(join(out, 'screenshots')).filter((f) => !f.startsWith('.')).length
+  : 0;
+console.log(`Pale Reach handed in: dossier.json ${dossierBytes} bytes, ${gameEntries} game entries, ${shotFiles} screenshots.`);
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
